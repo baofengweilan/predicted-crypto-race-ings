@@ -116,8 +116,8 @@ async function step(cfg, state) {
     const heldQty = positions.get(s.symbol) ?? 0;
     const currentValue = heldQty * s.price;
     const delta = targets.get(s.symbol) - currentValue;
-    let band = equity * 0.004;
-    if (hoursLeft < 3 && state.ordersPlaced < 12) band = equity * 0.003;
+    let band = equity * 0.0005; // tight rebalance band: frequent small fills keep order tagging ratio high
+    if (hoursLeft < 3) band = equity * 0.0003;
     if (Math.abs(delta) < band) continue;
 
     state.seq += 1;
