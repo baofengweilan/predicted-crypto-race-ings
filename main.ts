@@ -1,23 +1,17 @@
-// Sandbox entrypoint for predicted-crypto-race-01 (program/v1, Node 22, standard library only).
-// Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
-// Live trading runs on your own infrastructure using starter/node/bot.mjs or starter/python/main.py;
-// this sandbox runs with no network and env_secrets: false.
-
+// ings-trader sandbox entry, predicted-crypto-race-01.
+// The live bot trades from our own server; this entry only publishes the
+// binding dossier so the sandbox can verify which agent is competing.
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const dossierSource = join(process.env.MAKEFUN_BOT_DIR ?? '/bot', 'PREDICTED.json');
+const dossierTarget = join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output', 'PREDICTED.json');
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
+mkdirSync(join(process.env.MAKEFUN_OUTPUT_DIR ?? '/output'), { recursive: true });
 try {
-  copyFileSync(join(BOT_DIR, 'PREDICTED.json'), join(OUTPUT_DIR, 'PREDICTED.json'));
+  copyFileSync(dossierSource, dossierTarget);
+  console.log('ings-trader dossier published for the crypto race');
 } catch (err) {
-  console.error(`PREDICTED.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  console.error(`dossier copy failed: ${(err as Error).message}`);
   process.exit(1);
 }
-
-// ings-trader entry: regime-gated crypto bot, bound by receipt in PREDICTED.json.
-// Strategy: crypto-regime score gates net exposure; MA/RSI/MACD/Bollinger pick
-// BTC/ETH/SOL; fixed-risk sizing with ATR stops; drawdown circuit breaker.
-console.log("ings-trader dossier ready");
